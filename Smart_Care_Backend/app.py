@@ -1,6 +1,8 @@
+from symptom_classifier import predict_disease
 from flask import Flask, jsonify, request
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import UserProfile, db
+
 
 app = Flask(__name__)
 
@@ -65,6 +67,23 @@ def login():
     if user and check_password_hash(user.password_hash, data.get("password", "")):
         return jsonify({"status": "success", "user": user.to_dict()}), 200
     return jsonify({"status": "error", "message": "Invalid email or password"}), 401
+
+
+@app.route("/api/symptom", methods=["POST"])
+def check_symptom():
+    data = request.get_json()
+    symptom_text = data.get("symptom_text")
+
+    if not symptom_text:
+        return jsonify({"status": "error", "message": "symptom_text is required"}), 400
+
+    predicted_disease = predict_disease(symptom_text)
+
+    return jsonify({
+        "status": "success",
+        "symptom_text": symptom_text,
+        "predicted_disease": predicted_disease
+    }), 200
 
 
 if __name__ == "__main__":
