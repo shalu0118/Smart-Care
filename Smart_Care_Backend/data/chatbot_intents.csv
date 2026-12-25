@@ -1,0 +1,44 @@
+text,intent
+hi,greeting
+hello,greeting
+hey there,greeting
+good morning,greeting
+good evening,greeting
+how are you,greeting
+I have a fever,symptom_check
+I have a headache,symptom_check
+my stomach hurts,symptom_check
+I feel nauseous,symptom_check
+I have a sore throat,symptom_check
+check my symptoms,symptom_check
+I have a cough,symptom_check
+I am feeling dizzy,symptom_check
+I have body pain,symptom_check
+I feel tired and weak,symptom_check
+can you check what disease this could be,symptom_check
+I have chest pain,symptom_check
+scan my prescription,prescription_help
+I want to scan a prescription,prescription_help
+read my medicine prescription,prescription_help
+upload a prescription photo,prescription_help
+help me understand my prescription,prescription_help
+what medicines are in this prescription,prescription_help
+is this medicine safe for me,drug_safety
+check drug interactions,drug_safety
+will this medicine cause an allergic reaction,drug_safety
+check if this medicine is safe,drug_safety
+does this medicine interact with my allergies,drug_safety
+is metformin safe for me,drug_safety
+set a medicine reminder,reminder
+remind me to take my medicine,reminder
+add a reminder for my tablets,reminder
+when should I take my next dose,reminder
+show my reminders,reminder
+what is smartcare,general_query
+who made this app,general_query
+what can you do,general_query
+help,general_query
+what features does this app have,general_query
+thank you,general_query
+thanks,general_query
+bye,general_query
