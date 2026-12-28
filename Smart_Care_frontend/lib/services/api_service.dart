@@ -133,6 +133,10 @@ class ApiService {
     );
   }
 
+  Future<Response> deleteAccount(String password) {
+    return dio.delete("/api/auth/me", data: {"password": password});
+  }
+
   // ---------------- SYMPTOM CHECK ----------------
   Future<Response> checkSymptom(String symptomText) {
     return dio.post("/api/symptom", data: {"symptom_text": symptomText});

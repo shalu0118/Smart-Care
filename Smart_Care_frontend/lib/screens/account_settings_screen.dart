@@ -14,6 +14,8 @@ import 'language_settings_screen.dart';
 import 'storage_settings_screen.dart';
 import 'help_support_screen.dart';
 
+import 'package:dio/dio.dart';
+
 class AccountSettingsScreen extends StatefulWidget {
   const AccountSettingsScreen({super.key});
 
@@ -80,6 +82,75 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
         MaterialPageRoute(builder: (_) => const LoginScreen()),
         (route) => false,
       );
+    }
+  }
+
+  Future<void> _deleteAccount() async {
+    final passwordController = TextEditingController();
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text("Delete Account"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "This permanently deletes your account, health profile, records, reminders and chats. It cannot be undone.",
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: passwordController,
+              obscureText: true,
+              decoration: const InputDecoration(
+                hintText: "Enter your password",
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text("Cancel"),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text(
+              "Delete",
+              style: TextStyle(color: Colors.redAccent),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true || !mounted) return;
+    final password = passwordController.text;
+    if (password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Enter your password to delete the account."),
+        ),
+      );
+      return;
+    }
+
+    try {
+      await ApiService().deleteAccount(password);
+      await ApiService().clearToken();
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (route) => false,
+      );
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final data = e.response?.data;
+      final message = (data is Map && data["message"] != null)
+          ? data["message"].toString()
+          : "Could not delete the account. Please try again.";
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -368,6 +439,17 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                         label: const Text(
                           "Sign Out of SmartCare ",
                           style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: TextButton(
+                        onPressed: _deleteAccount,
+                        child: const Text(
+                          "Delete my account",
+                          style: TextStyle(color: Colors.redAccent),
                         ),
                       ),
                     ),

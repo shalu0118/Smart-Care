@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-
+import 'policy_screen.dart';
 import '../core/theme/app_colors.dart';
 import '../services/api_service.dart';
 
@@ -43,6 +43,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       });
       return;
     }
+
+    final agreed = await Navigator.of(context)
+        .push<bool>(MaterialPageRoute(builder: (_) => const PolicyScreen()));
+    if (agreed != true || !mounted) return;
 
     setState(() {
       _isLoading = true;

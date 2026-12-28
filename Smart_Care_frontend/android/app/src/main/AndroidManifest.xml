@@ -22,7 +22,7 @@
 
     <application
         android:usesCleartextTraffic="true"
-        android:label="smart_care_frontend"
+        android:label="Smart Care"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -1,3 +1,4 @@
+import os
 import secrets
 import re
 from datetime import datetime, timedelta
@@ -257,3 +258,51 @@ def get_current_user():
     if not user:
         return jsonify({"status": "error", "message": "User not found"}), 404
     return jsonify({"status": "success", "user": user.to_dict()}), 200
+
+@auth_bp.route("/api/auth/me", methods=["DELETE"])
+@jwt_required()
+@limiter.limit("5 per hour")
+def delete_account():
+    # Deletes the account and everything saved for it. The password must be sent again.
+    from app.routes.records import _upload_folder
+    from app.models import (
+        MedicalRecord, Reminder, VitalsLog, HydrationLog, Prescription,
+        Notification, Appointment, EmergencyContact, ChatSession,
+    )
+    from app.models.settings import UserSettings
+
+    user_id = int(get_jwt_identity())
+    user = UserProfile.query.get(user_id)
+    if not user:
+        return jsonify({"status": "error", "message": "User not found"}), 404
+
+    data = request.get_json(silent=True) or {}
+    if not check_password_hash(user.password_hash, str(data.get("password") or "")):
+        return jsonify({"status": "error", "message": "Password is incorrect"}), 403
+
+    # Remember the uploaded files, because the rows that name them are about to go.
+    stored_files = [
+        r.stored_name
+        for r in MedicalRecord.query.filter_by(user_id=user_id).all()
+        if r.stored_name
+    ]
+
+    for model in (
+        MedicalRecord, Reminder, VitalsLog, HydrationLog, Prescription,
+        Notification, Appointment, EmergencyContact, ChatSession,
+        PasswordResetCode, UserSettings,
+    ):
+        model.query.filter_by(user_id=user_id).delete(synchronize_session=False)
+    db.session.delete(user)
+    db.session.commit()
+
+    folder = _upload_folder()
+    for name in stored_files:
+        try:
+            path = os.path.join(folder, os.path.basename(name))
+            if os.path.isfile(path):
+                os.remove(path)
+        except OSError as e:
+            print(f"[delete-account] could not remove a file: {e}")
+
+    return jsonify({"status": "success", "message": "Your account and data were deleted."}), 200
